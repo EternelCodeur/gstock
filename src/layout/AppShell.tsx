@@ -4,12 +4,16 @@ import {
   Avatar,
   Badge,
   Box,
+  Button,
   Divider,
   IconButton,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Menu,
+  MenuItem,
+  Stack,
   Tooltip,
   TextField,
   Toolbar,
@@ -28,12 +32,14 @@ import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import DoneAllRoundedIcon from '@mui/icons-material/DoneAllRounded';
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useAppNotifications } from '../state/notifications';
 import { useAuth } from '../state/auth';
 import MobileBottomNav from './MobileBottomNav';
+import { formatDateTime } from '../utils/format';
 
 type Role = 'employee' | 'manager' | 'admin';
 
@@ -43,15 +49,16 @@ type NavItem = {
   to: string;
 };
 
-const drawerWidthOpen = 280;
+const drawerWidthOpen = 240;
 const drawerWidthClosed = 86;
 
 export default function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { unreadCount } = useAppNotifications();
+  const { unreadCount, items, markRead, markAllRead } = useAppNotifications();
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [notifAnchorEl, setNotifAnchorEl] = useState<null | HTMLElement>(null);
 
   const role = useMemo<Role>(() => user?.role ?? 'employee', [user?.role]);
 
@@ -83,6 +90,9 @@ export default function AppShell() {
     const match = menu.find((m: NavItem) => location.pathname === m.to);
     return match?.label ?? 'GStock';
   }, [location.pathname, menu]);
+
+  const recentNotifs = useMemo(() => items.slice(0, 6), [items]);
+  const notifOpen = Boolean(notifAnchorEl);
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
@@ -189,30 +199,6 @@ export default function AppShell() {
             </Tooltip>
           ))}
         </List>
-        <Divider />
-        <Box sx={{ px: sidebarOpen ? 2.5 : 1.25, py: 2 }}>
-          {sidebarOpen ? (
-            <>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800 }} noWrap>
-                {user?.name ?? 'Utilisateur'}
-              </Typography>
-              <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.78)' }} noWrap>
-                {role === 'employee' && 'Employé'}
-                {role === 'manager' && 'Responsable stock'}
-                {role === 'admin' && 'Administrateur'}
-                {user?.status === 'blocked' ? ' • Bloqué' : ''}
-              </Typography>
-            </>
-          ) : (
-            <Tooltip title={user?.name ?? 'Utilisateur'} placement="right" arrow>
-              <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                <Avatar sx={{ width: 34, height: 34, bgcolor: 'rgba(255,255,255,0.14)' }}>
-                  {(user?.name?.[0] ?? 'U').toUpperCase()}
-                </Avatar>
-              </Box>
-            </Tooltip>
-          )}
-        </Box>
       </Box>
 
       <Box component="main" sx={{ flex: 1, bgcolor: 'background.default' }}>
@@ -227,7 +213,7 @@ export default function AppShell() {
               <TextField
                 fullWidth
                 size="small"
-                placeholder="Rechercher (articles, demandes, utilisateurs…)"
+                placeholder="Rechercher ......."
                 InputProps={{
                   startAdornment: <SearchRoundedIcon fontSize="small" />,
                 }}
@@ -235,21 +221,139 @@ export default function AppShell() {
             </Box>
 
             <Box sx={{ flex: 1 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                {title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {role === 'employee' && 'Espace Employé'}
-                {role === 'manager' && 'Espace Responsable'}
-                {role === 'admin' && 'Espace Administrateur'}
-              </Typography>
             </Box>
 
-            <IconButton aria-label="notifications" color="primary">
+            <IconButton
+              aria-label="notifications"
+              color="primary"
+              onClick={(e) => setNotifAnchorEl(e.currentTarget)}
+            >
               <Badge badgeContent={unreadCount} color="error">
                 <NotificationsRoundedIcon />
               </Badge>
             </IconButton>
+
+            <Menu
+              anchorEl={notifAnchorEl}
+              open={notifOpen}
+              onClose={() => setNotifAnchorEl(null)}
+              PaperProps={{
+                sx: {
+                  width: 380,
+                  maxWidth: '92vw',
+                  borderRadius: 3,
+                  overflow: 'hidden',
+                },
+              }}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontWeight: 900 }} noWrap>
+                    Notifications
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" noWrap>
+                    {unreadCount} non lue(s)
+                  </Typography>
+                </Box>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  startIcon={<DoneAllRoundedIcon />}
+                  disabled={unreadCount === 0}
+                  onClick={() => markAllRead()}
+                >
+                  Tout lire
+                </Button>
+              </Box>
+              <Divider />
+
+              {recentNotifs.length === 0 ? (
+                <Box sx={{ px: 2, py: 2 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    Aucune notification.
+                  </Typography>
+                </Box>
+              ) : (
+                recentNotifs.map((n) => (
+                  <MenuItem
+                    key={n.id}
+                    onClick={() => {
+                      if (!n.read) markRead(n.id);
+                    }}
+                    sx={{
+                      py: 1.25,
+                      alignItems: 'flex-start',
+                      gap: 1.25,
+                      whiteSpace: 'normal',
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        mt: 0.65,
+                        width: 10,
+                        height: 10,
+                        borderRadius: 99,
+                        bgcolor:
+                          n.severity === 'success'
+                            ? 'success.main'
+                            : n.severity === 'warning'
+                              ? 'warning.main'
+                              : n.severity === 'error'
+                                ? 'error.main'
+                                : 'info.main',
+                        opacity: n.read ? 0.35 : 1,
+                        flexShrink: 0,
+                      }}
+                    />
+
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+                        <Typography sx={{ fontWeight: n.read ? 800 : 950 }} noWrap>
+                          {n.title}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap>
+                          {formatDateTime(n.createdAt)}
+                        </Typography>
+                      </Stack>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          mt: 0.25,
+                        }}
+                      >
+                        {n.message}
+                      </Typography>
+                      {!n.read ? (
+                        <Typography variant="caption" sx={{ mt: 0.5, display: 'block', fontWeight: 900, color: 'primary.main' }}>
+                          Marquer comme lu
+                        </Typography>
+                      ) : null}
+                    </Box>
+                  </MenuItem>
+                ))
+              )}
+
+              <Divider />
+              <Box sx={{ px: 2, py: 1.25, display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  size="small"
+                  variant="contained"
+                  onClick={() => {
+                    setNotifAnchorEl(null);
+                    navigate('/notifications');
+                  }}
+                >
+                  Voir plus
+                </Button>
+              </Box>
+            </Menu>
 
             <IconButton
               aria-label="profile"

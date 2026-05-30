@@ -45,6 +45,34 @@ export default function LoginPage() {
 
   const from = (location.state as { from?: string } | null)?.from;
 
+  const inputFieldSx = {
+    '& .MuiOutlinedInput-root': {
+      bgcolor: { xs: 'rgba(255,255,255,0.10)', md: '#F5F7FA' },
+      '& .MuiOutlinedInput-notchedOutline': {
+        borderColor: { xs: 'rgba(255,255,255,0.28)', md: 'rgba(15,61,94,0.20)' },
+      },
+      '&:hover .MuiOutlinedInput-notchedOutline': {
+        borderColor: { xs: 'rgba(255,255,255,0.42)', md: 'rgba(15,61,94,0.34)' },
+      },
+      '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+        borderColor: { xs: 'rgba(255,255,255,0.70)', md: '#2563EB' },
+        borderWidth: 2,
+      },
+      '& .MuiInputAdornment-root': {
+        color: { xs: 'rgba(255,255,255,0.78)', md: 'rgba(17,24,39,0.64)' },
+      },
+      '& .MuiInputBase-input': {
+        color: { xs: '#FFFFFF', md: 'inherit' },
+      },
+    },
+    '& .MuiInputLabel-root': {
+      color: { xs: 'rgba(255,255,255,0.78)', md: 'text.secondary' },
+    },
+    '& .MuiInputLabel-root.Mui-focused': {
+      color: { xs: '#FFFFFF', md: '#2563EB' },
+    },
+  };
+
   return (
     <Box
       sx={{
@@ -92,6 +120,7 @@ export default function LoginPage() {
           boxShadow: '0 26px 70px rgba(0,0,0,0.35)',
           position: 'relative',
           zIndex: 1,
+          bgcolor: { xs: 'transparent', md: '#FFFFFF' },
         }}
       >
         <Box sx={{ display: 'flex', minHeight: { xs: 'auto', md: 520 } }}>
@@ -139,16 +168,45 @@ export default function LoginPage() {
               }}
             />
 
-            <Box sx={{ position: 'relative', p: 5 }}>
-              <Typography sx={{ fontWeight: 900, letterSpacing: 3, opacity: 0.95 }}>
-                WELCOME
+            <Box sx={{ position: 'relative', m: 8, textAlign: 'justify' }}>
+              <Typography sx={{ fontWeight: 950, letterSpacing: 3.5, opacity: 0.95, fontSize: 20 }}>
+                BIENVENUE
               </Typography>
-              <Typography variant="body2" sx={{ mt: 1.25, opacity: 0.88, maxWidth: 260, lineHeight: 1.6 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  mt: 1.5,
+                  opacity: 0.9,
+                  maxWidth: 320,
+                  lineHeight: 1.7,
+                  fontSize: 14.5,
+                  mx: 'auto',
+                }}
+              >
                 Connecte-toi pour accéder à ton espace sur GStock.
               </Typography>
-              <Box sx={{ mt: 2.5, height: 1, width: 64, bgcolor: 'rgba(255,255,255,0.35)' }} />
-              <Typography variant="caption" sx={{ mt: 2.5, display: 'block', opacity: 0.78, maxWidth: 280 }}>
-                Employé • Responsable stock • Administrateur
+              <Typography
+                variant="body2"
+                sx={{
+                  mt: 1.5,
+                  opacity: 0.9,
+                  maxWidth: 320,
+                  lineHeight: 1.7,
+                  fontSize: 12.5,
+                  mx: 'auto',
+                }}
+              >
+                Accédez à votre plateforme de gestion de stock en toute simplicité et sécurité.
+                Suivez vos articles en temps réel, gérez les entrées et sorties, et contrôlez les demandes d’emprunt en toute transparence.
+
+                Connectez-vous pour continuer et garder le contrôle total sur votre inventaire.
+              </Typography>
+              <Box sx={{ mt: 3, height: 1, width: 84, bgcolor: 'rgba(255,255,255,0.35)', mx: 'auto' }} />
+              <Typography
+                variant="caption"
+                sx={{ mt: 2.75, display: 'block', opacity: 0.62, maxWidth: 320, fontSize: 11.5, mx: 'auto' }}
+              >
+                Efficacité • Traçabilité • Sécurité
               </Typography>
             </Box>
           </Box>
@@ -156,9 +214,11 @@ export default function LoginPage() {
           <Box
             sx={{
               flex: 1,
-              bgcolor: '#FFFFFF',
+              bgcolor: { xs: 'rgba(255,255,255,0.10)', md: '#FFFFFF' },
               p: { xs: 3, md: 5 },
               position: 'relative',
+              backdropFilter: { xs: 'blur(14px)', md: 'none' },
+              borderLeft: { xs: 'none', md: '1px solid rgba(15,61,94,0.06)' },
             }}
           >
             <Box
@@ -169,17 +229,21 @@ export default function LoginPage() {
                 borderRadius: '50%',
                 right: -110,
                 bottom: -110,
-                background: 'rgba(15,61,94,0.06)',
+                background: { xs: 'rgba(255,255,255,0.10)', md: 'rgba(15,61,94,0.06)' },
               }}
             />
 
-            <Stack spacing={2} sx={{ position: 'relative', maxWidth: 420 }}>
+            <Stack spacing={2} sx={{ position: 'relative' }}>
               <Box>
-                <Typography variant="h5" sx={{ fontWeight: 950, color: '#0B2C44' }}>
-                  Sign in
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                  Simulation : choisis un utilisateur pour accéder à son espace.
+                <Typography
+                  variant="h5"
+                  sx={{
+                    fontWeight: 950,
+                    textAlign: 'center',
+                    color: { xs: '#FFFFFF', md: '#0B2C44' },
+                  }}
+                >
+                  Connexion
                 </Typography>
               </Box>
 
@@ -189,6 +253,7 @@ export default function LoginPage() {
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
                 fullWidth
+                sx={inputFieldSx}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -211,6 +276,36 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 type={showPassword ? 'text' : 'password'}
                 fullWidth
+                sx={[
+                  inputFieldSx,
+                  {
+                    '& .MuiOutlinedInput-root': {
+                      bgcolor: { xs: '#F5F7FA', md: '#F5F7FA' },
+                      backgroundColor: '#F5F7FA !important',
+                      '& .MuiOutlinedInput-notchedOutline': {
+                        borderColor: { xs: 'rgba(15,61,94,0.20)', md: 'rgba(15,61,94,0.20)' },
+                      },
+                      '&:hover .MuiOutlinedInput-notchedOutline': {
+                        borderColor: { xs: 'rgba(15,61,94,0.34)', md: 'rgba(15,61,94,0.34)' },
+                      },
+                      '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                        borderColor: { xs: '#2563EB', md: '#2563EB' },
+                      },
+                      '& .MuiInputAdornment-root': {
+                        color: { xs: 'rgba(17,24,39,0.64)', md: 'rgba(17,24,39,0.64)' },
+                      },
+                      '& .MuiInputBase-input': {
+                        color: { xs: '#111827', md: 'inherit' },
+                      },
+                    },
+                    '& .MuiInputLabel-root': {
+                      color: { xs: 'rgba(17,24,39,0.70)', md: 'text.secondary' },
+                    },
+                    '& .MuiInputLabel-root.Mui-focused': {
+                      color: { xs: '#2563EB', md: '#2563EB' },
+                    },
+                  },
+                ]}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -220,9 +315,6 @@ export default function LoginPage() {
                   endAdornment: (
                     <InputAdornment position="end">
                       <Stack direction="row" spacing={0.5} alignItems="center">
-                        <Typography variant="caption" sx={{ fontWeight: 900, color: 'text.secondary' }}>
-                          {showPassword ? 'HIDE' : 'SHOW'}
-                        </Typography>
                         <IconButton
                           edge="end"
                           aria-label="toggle-password-visibility"
@@ -243,7 +335,17 @@ export default function LoginPage() {
               <Stack direction="row" alignItems="center" justifyContent="space-between">
                 <FormControlLabel
                   control={<Checkbox checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />}
-                  label={<Typography variant="body2" sx={{ fontWeight: 700, color: 'text.secondary' }}>Remember me</Typography>}
+                  label={
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontWeight: 700,
+                        color: { xs: 'rgba(255,255,255,0.90)', md: 'text.secondary' },
+                      }}
+                    >
+                      Remember me
+                    </Typography>
+                  }
                 />
                 <Link
                   component="button"
@@ -252,15 +354,30 @@ export default function LoginPage() {
                     void rememberMe;
                   }}
                   underline="hover"
-                  sx={{ fontSize: 13, fontWeight: 800, color: 'text.secondary' }}
+                  sx={{
+                    fontSize: 13,
+                    fontWeight: 800,
+                    color: { xs: 'rgba(255, 255, 255, 0.92)', md: 'text.secondary' },
+                  }}
                 >
-                  Forgot Password?
+                  Mot de passe oublié ?
                 </Link>
               </Stack>
 
               {selected?.status === 'blocked' ? (
-                <Alert severity="warning" variant="outlined">
-                  Ce compte est bloqué (démo). Tu peux quand même te connecter pour visualiser.
+                <Alert
+                  severity="warning"
+                  variant="outlined"
+                  sx={{
+                    bgcolor: { xs: 'rgba(255,255,255,0.10)', md: 'transparent' },
+                    borderColor: { xs: 'rgba(255,255,255,0.30)', md: 'divider' },
+                    color: { xs: '#FFFFFF', md: 'inherit' },
+                    '& .MuiAlert-icon': {
+                      color: { xs: 'rgba(255,255,255,0.88)', md: 'inherit' },
+                    },
+                  }}
+                >
+                  Ce compte est bloqué
                 </Alert>
               ) : null}
 
@@ -284,28 +401,6 @@ export default function LoginPage() {
               >
                 Sign in
               </Button>
-
-              <Button
-                variant="outlined"
-                sx={{
-                  borderRadius: 1.5,
-                  py: 1.05,
-                  fontWeight: 900,
-                  textTransform: 'none',
-                  borderColor: 'rgba(15,61,94,0.35)',
-                  color: '#0F3D5E',
-                  '&:hover': { borderColor: 'rgba(15,61,94,0.55)', bgcolor: 'rgba(15,61,94,0.04)' },
-                }}
-                onClick={() => {
-                  void rememberMe;
-                }}
-              >
-                Sign in with other
-              </Button>
-
-              <Typography variant="caption" color="text.secondary">
-                Prochaine étape : remplacer cette simulation par l’auth Laravel (Sanctum/JWT).
-              </Typography>
             </Stack>
           </Box>
         </Box>

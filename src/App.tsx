@@ -15,6 +15,7 @@ import RequireRole from './routes/RequireRole';
 import ArticlesPage from './pages/ArticlesPage';
 import ScanQrPage from './pages/ScanQrPage';
 import ProfilePage from './pages/ProfilePage';
+import NotificationsPage from './pages/NotificationsPage';
 
 export default function App() {
   return (
@@ -51,6 +52,15 @@ export default function App() {
           element={
             <RequireRole allow={['employee', 'manager', 'admin']}>
               <ProfilePage />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <RequireRole allow={['employee', 'manager', 'admin']}>
+              <NotificationsPage />
             </RequireRole>
           }
         />

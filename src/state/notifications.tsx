@@ -13,6 +13,7 @@ export type AppNotification = {
 type NotificationsContextValue = {
   items: AppNotification[];
   unreadCount: number;
+  markRead: (id: string) => void;
   markAllRead: () => void;
   push: (n: Omit<AppNotification, 'id' | 'createdAt' | 'read'>) => void;
 };
@@ -51,6 +52,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     return {
       items,
       unreadCount: items.filter((i) => !i.read).length,
+      markRead: (id) => setItems((prev) => prev.map((p) => (p.id === id ? { ...p, read: true } : p))),
       markAllRead: () => setItems((prev) => prev.map((p) => ({ ...p, read: true }))),
       push: (n) =>
         setItems((prev) => [
@@ -74,6 +76,7 @@ export function useAppNotifications() {
     return {
       items: [],
       unreadCount: 0,
+      markRead: () => undefined,
       markAllRead: () => undefined,
       push: () => undefined,
     } satisfies NotificationsContextValue;
